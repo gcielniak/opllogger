@@ -1,0 +1,3 @@
+# Files used on DOS
+*.TXT text eol=crlf
+*.C text eol=crlf
