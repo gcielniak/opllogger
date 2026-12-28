@@ -1,12 +1,12 @@
 POPTUNE - choose the first tune Prince of Persia plays
 
-1. Copy POPTUNE.EXE into the game's folder.
+1. Copy POPTUNE.EXE, LOGSTART.BAT and LOGSTOP.BAT into the game's
+   folder. PMINIT.EXE must be there too, or in a folder on the PATH.
 2. For each tune, for example 24:
 
-     POPTUNE 24
-     PMINIT /opllog 1
-     PRINCE            (wait for the tune to end, then Ctrl+Q)
-     PMINIT /opllog 0
+     LOGSTART 24       (swaps the tune, starts the log, runs the game)
+     Ctrl+Q            (in the game, when the tune has ended)
+     LOGSTOP           (stops the log)
 
 3. When you are done, put the original music back:
 
