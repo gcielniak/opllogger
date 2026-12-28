@@ -19,7 +19,7 @@ It makes the same register writes as the game, including its tempo bug. Add `--t
 
 ## Log the tunes on a real PC
 
-POPTUNE puts any tune in place of the main theme, which the game plays first. `LOGSTART 24` swaps in tune 24, starts the log and runs the game, and `LOGSTOP` closes the log. [capture/README.TXT](capture/README.TXT) has the steps. It has been tested with version 1.3 in DOSBox.
+POPTUNE puts any tune in place of the main theme, which the game plays first. `LOGSTART 24` swaps in tune 24, starts the log and runs the game, and `LOGSTOP` closes the log. [capture/README.TXT](capture/README.TXT) has the steps. All 22 tunes have been logged this way on a real PC with version 1.3.
 
 Build it with [Open Watcom](https://github.com/open-watcom/open-watcom-v2):
 

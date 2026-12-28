@@ -48,5 +48,6 @@ Worked out from PRINCE.EXE 1.3 (code addresses are those in the `pop13_ida` disa
 ## Checks
 
 - Same writes on the same ticks as the game's original code, run in an emulator, for all 22 tunes in both data layouts.
-- All 8,060 writes of five tunes logged on a real PC (54, 55, 50, 53, 52) are identical and in the same order. The log uses the format 1 data.
-- Notes are at most 1.1 ms from their place in the log.
+- Real PC, v1.3: all 40,930 writes of the 22 logged tunes are identical and in the same order.
+- Real PC, older version: the same for the 8,060 writes of the five tunes in the first log, which use the format 1 data.
+- Timer ticks are at most 0.05 ms from their place in the v1.3 logs, once the drift between the two clocks (38 millionths) is taken out.
