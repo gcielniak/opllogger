@@ -24,7 +24,7 @@ How to log the music of a DOS program. Set up the capture card first: see [PicoM
    PMINIT /opllog 0
    ```
 
-Make one log per tune when you can: `opllog2vgm.py` makes one VGM file from each log.
+Make one log per tune when you can: `opllog2vgm.py` makes one VGM file from each log. It takes several logs at once, or `OPL*.LOG`.
 
 Silence before the first note does no harm, as the converter removes it.
 
@@ -37,6 +37,7 @@ python tools/opllog2vgm.py OPL00001.LOG -o theme.vgz --title "Main theme" --game
 
 | Option | Effect |
 |---|---|
+| `--check` | Only check the logs, do not convert them |
 | `-o FILE` | Output file. Compressed if the name ends with `.vgz` |
 | `--chip opl2`, `--chip opl3` | Force the chip. By default it is detected from the log |
 | `--keep-silence` | Keep the silence before the first note |
@@ -44,6 +45,27 @@ python tools/opllog2vgm.py OPL00001.LOG -o theme.vgz --title "Main theme" --game
 | `--title`, `--game` | Names to store in the file |
 
 The timer registers are left out, as they make no sound. VGM has 44,100 steps per second, so a write moves by about 11 us at most, and these errors do not add up.
+
+## Check a log
+
+Each conversion also checks the log, and `python tools/opllog2vgm.py --check OPL*.LOG` only does the check:
+
+```
+OPL00001.LOG: 8106 writes
+  Lost writes: none
+  Odd gaps: none (longest pause 2.9 s at 1:10.56)
+  Clock: 348 of 349 groups of writes are on the steps of a 240.020 Hz timer
+    Error: 8 us typical, 369 us for 99%, 849 us at worst (0:20.78)
+    Off the steps: 0:18.19 (normal for the setup, and for sounds started by a key)
+```
+
+- **Lost writes** are the ones that the capture card saw but could not store. It can't count a write that it did not see.
+- **Odd gaps** are pauses of at least 1 second, and much longer than usual in this log, while a note is on. Listen to these places: a long last chord is one as well.
+- **Clock:** DOS music runs from the PC timer, so the writes come in groups that start on regular steps. The steps are found from the log. A small error means that the recording is steady. It includes the delays of the program itself.
+- **Speed** compares the capture card with the PC, when the program uses the standard 18.2 Hz timer. 100 ppm is 6 ms per minute.
+- **Clock moved** means that the steps go on at a new position. It is normal between two tunes. In the middle of a tune, it is a delay or a skip, of the size shown or this plus any number of whole steps.
+
+The check can't tell everything. A skip of exactly a whole number of steps looks like a pause in the music, a move of less than a sixth of a step (4 ms at most) only makes the error larger, and short logs (less than 24 groups of writes) have too little to find the timer. The rate shown can be 2 or 3 times the real one in a short log.
 
 ## Limits
 

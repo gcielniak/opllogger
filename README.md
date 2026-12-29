@@ -32,7 +32,7 @@ You need an old PC with an OPL sound card and a [PicoMEM](docs/hardware/picomem.
 | [docs/capture-guide.md](docs/capture-guide.md) | How to log a program and convert the result |
 | [docs/log-format.md](docs/log-format.md) | The log file format, for other capture hardware and converters |
 | [docs/hardware/picomem.md](docs/hardware/picomem.md) | Setting up the PicoMEM |
-| [tools/opllog2vgm.py](tools/opllog2vgm.py) | Log to VGM converter |
+| [tools/opllog2vgm.py](tools/opllog2vgm.py) | Log to VGM converter, and log check (lost writes, gaps, steady clock) |
 | [games/prince-of-persia](games/prince-of-persia) | How the game's sound driver works, and tools for its music |
 | [tests](tests) | Checks on small made-up files |
 

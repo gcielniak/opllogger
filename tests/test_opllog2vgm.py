@@ -104,5 +104,82 @@ class Convert(unittest.TestCase):
         self.assertIsNone(vgm)
 
 
+class Check(unittest.TestCase):
+    """The check of the lost writes, gaps and clock, on a made-up tune of 40 seconds."""
+    TICK = 65536 / (14318180 / 12) * 1e6
+
+    def tune(self, delay=lambda tick: 0):
+        """A note every 2 or 3 timer ticks. delay: microseconds to add to the writes of a tick."""
+        records, tick, i = [], 0, 0
+        while tick < 728:
+            time = 500_000 + round(tick * self.TICK) + (i * 7919) % 30 + delay(tick)
+            records += [(time, 0xB0, 0, 0x12, 0), (time + 40, 0xA0, 0, i % 200, 0), (time + 80, 0xB0, 0, 0x32, 0)]
+            tick += 2 + i * i % 5 % 2
+            i += 1
+        return records
+
+    def report(self, records, end=True):
+        data = make_log(records + ([(records[-1][0] + 1000, 0, 0, 0, 0x82)] if end else []))
+        writes, lost_at, complete, tick_hz = opllog2vgm.read_full_log(data)
+        return "\n".join(opllog2vgm.check_report(writes, lost_at, complete, tick_hz))
+
+    def test_good_log(self):
+        report = self.report(self.tune())
+        self.assertIn("Lost writes: none", report)
+        self.assertIn("Odd gaps: none", report)
+        self.assertRegex(report, r"Clock: (\d+) of \1 groups .* 18\.20\d Hz")
+        self.assertRegex(report, r"Speed: [+-]\d ppm")
+        for text in ("Off the steps", "Clock moved", "End of the log"):
+            self.assertNotIn(text, report)
+
+    def test_lost_writes(self):
+        report = self.report(sorted(self.tune() + [(20_000_000, 0x03, 0x02, 0, 0x81)]))
+        self.assertIn("lost writes: 515, at 0:20.00 (515)", report)
+
+    def test_no_end(self):
+        self.assertIn("End of the log: missing", self.report(self.tune(), end=False))
+
+    def test_late_group(self):
+        ticks = [round((r[0] - 500_000) / self.TICK) for r in self.tune()]
+        late = ticks[len(ticks) // 2]
+        report = self.report(self.tune(lambda tick: 12_000 if tick == late else 0))
+        self.assertIn("Off the steps: " + opllog2vgm.clock_text((500_000 + late * self.TICK + 12_000) / 1e6), report)
+        self.assertNotIn("Clock moved", report)
+
+    def test_delay(self):
+        """12 ms are added to all the writes from the middle of the tune."""
+        report = self.report(self.tune(lambda tick: 12_000 if tick > 364 else 0))
+        self.assertIn("Clock moved: +12.0 ms at 0:20.", report)
+
+    def test_gap(self):
+        report = self.report(self.tune(lambda tick: 5_000_000 if tick > 364 else 0))
+        self.assertRegex(report, r"Odd gaps: 5\.\d s at 0:20\.")
+
+    def test_no_timer(self):
+        random, time, records = 1, 0, []
+        for _ in range(100):
+            random = random * 16807 % 0x7FFFFFFF
+            time += 20_000 + random % 200_000
+            records.append((time, 0xA0, 0, 1, 0))
+        self.assertIn("do not follow a regular timer", self.report(records))
+        self.assertIn("too short", self.report(NOTE))
+
+    def test_command(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("a.log", "b.log"):
+                Path(folder, name).write_bytes(make_log(NOTE))
+            Path(folder, "c.log").write_bytes(b"bad")
+            tool = [sys.executable, str(TOOLS / "opllog2vgm.py")]
+            run = subprocess.run([*tool, "--check", str(Path(folder, "*.log"))], capture_output=True, text=True)
+            self.assertEqual(run.stdout.count("Lost writes: none"), 2)
+            self.assertIn("c.log: not a PicoMEM OPL log", run.stderr)
+            self.assertEqual(run.returncode, 1)
+            self.assertEqual(list(Path(folder).glob("*.vgm")), [])
+            run = subprocess.run([*tool, str(Path(folder, "a.log")), str(Path(folder, "b.log"))],
+                                 capture_output=True, text=True)
+            self.assertEqual(len(list(Path(folder).glob("*.vgm"))), 2)
+            self.assertEqual(run.stdout.count("Lost writes: none"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
