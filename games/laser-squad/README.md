@@ -6,6 +6,7 @@ The game has 16 AdLib tunes in its own tracker format. You need your own copy of
 |---|---|
 | [ETD-FORMAT.md](ETD-FORMAT.md) | The music format, and where each tune is |
 | [make-tunes.py](make-tunes.py) | Makes the 16 tune files from your copy of the game |
+| [fix-delays.py](fix-delays.py) | Makes the AdLib music right on fast PCs |
 | [capture/](capture) | Batch files to put any tune on the title screen, and to log it on a real PC |
 | [dosbox/](dosbox) | Scripts to record the same tunes in DOSBox |
 
@@ -20,6 +21,16 @@ This adds a `TUNES` folder to the game's folder. The title screen always plays f
 ## On a real PC
 
 `LSQLOG 2` logs tune 2, and `LSQALL` logs all of them. [capture/README.TXT](capture/README.TXT) has the steps.
+
+### On a fast PC
+
+The music can sound wrong on a fast PC, such as a Pentium II, also without any change to the game. The game times a loop to find how long to wait after each write to the OPL2, but keeps only 8 bits of the result. On a fast PC the pause is then far too short, and the chip misses writes. This fixes `SQUAD.EXE` and the three `INTRO` programs, and keeps the originals as `.ORG`:
+
+```
+python fix-delays.py C:\GAMES\LASER
+```
+
+Copy the four programs to the DOS PC. The logs are right with or without the fix, as the PicoMEM can follow the faster writes.
 
 ## In DOSBox
 
@@ -50,4 +61,5 @@ python tools/oplcompare.py vgm/TUNE02.vgm OPL00002.LOG
 ## Checks
 
 - DOSBox recordings of all 16 tunes, each with about 30 seconds of its repeat: every note has the channel, pitch, instrument and volume worked out from the game files by a separate player made from [ETD-FORMAT.md](ETD-FORMAT.md). The times are within 1.2 ms, or 7 ms for tune 15.
-- The logs from a real PC are still to come.
+- Logs of all 16 tunes from a real PC (Pentium II 400 MHz, with the delay fix): no lost writes, and every note has the calculated channel, pitch and instrument, for the whole of each log. The times are typically within 1.3 ms, 9 ms at worst. The volumes are the same as well, up to the fade-out when the game is left.
+- Without the fix, writes were 4 to 6 us apart on that PC and the music sounded wrong, but the logs had the same notes. With it, they are 73 us apart and it sounds right.

@@ -24,5 +24,7 @@ For each tune:
 3. Press Ctrl+Esc at the language choice to quit to DOS. This closes the
    log. It does nothing during the opening credits.
 
+If the music sounds wrong on a fast PC, use fix-delays.py: see README.md.
+
 Only FRONTEND.ETD is changed. The original is kept as FRONTEND.ORG.
 Made for the game files of Laser-Squad_DOS_EN.zip.
