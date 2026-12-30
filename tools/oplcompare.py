@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compare the OPL music in two recordings of the same tune, for example one
-made in DOSBox and one made on a real PC. Each can be a .vgm, .vgz or .LOG file.
+made in DOSBox and one made on a real PC. Each can be a .vgm, .vgz, .LOG or .chiplog file.
 
   python oplcompare.py dosbox.vgm OPL00001.LOG
 
@@ -14,6 +14,7 @@ import gzip
 import sys
 from pathlib import Path
 
+import chiplog
 import opllog2vgm
 
 VGM_RATE = 44100
@@ -31,38 +32,62 @@ def command_size(command):
             return size or {0x90: 5, 0x91: 5, 0x92: 6, 0x93: 11, 0x94: 2, 0x95: 5}[command]
 
 
-def read_vgm(data):
-    """Return [(seconds, register, value)]. Bit 8 of the register is the bank or second chip."""
+def read_vgm_events(data):
+    """Return (writes, loop, end, ignored), with writes a list of (sample, command, register, value).
+    loop: (sample, number of writes before it), or None. ignored: commands for other chips."""
     if data[:2] == b"\x1f\x8b":
         data = gzip.decompress(data)
     if len(data) < 0x40 or data[:4] != b"Vgm ":
         raise ValueError("not a VGM file")
     version = int.from_bytes(data[8:12], "little")
     offset = int.from_bytes(data[0x34:0x38], "little") if version >= 0x150 else 0
-    pos, now, writes = 0x34 + offset if offset else 0x40, 0, []
+    loop_pos = int.from_bytes(data[0x1C:0x20], "little") + 0x1C
+    pos, now, writes, loop, ignored = 0x34 + offset if offset else 0x40, 0, [], None, 0
     while pos < len(data) and data[pos] != 0x66:
+        if pos == loop_pos:
+            loop = now, len(writes)
         command = data[pos]
         if command == 0x67:                                      # Data block
             pos += 7 + (int.from_bytes(data[pos + 3:pos + 7], "little") & 0x7FFFFFFF)
+            ignored += 1
             continue
         if command == 0x68:                                      # PCM RAM write
             pos += 12
+            ignored += 1
             continue
         size = command_size(command)
         if pos + size > len(data):
             break
         if command in OPL_COMMANDS:
-            writes.append((now / VGM_RATE, OPL_COMMANDS[command] | data[pos + 1], data[pos + 2]))
+            writes.append((now, command, data[pos + 1], data[pos + 2]))
         elif command == 0x61:
             now += data[pos + 1] | data[pos + 2] << 8
         elif command in (0x62, 0x63):
             now += 735 if command == 0x62 else 882
         elif 0x70 <= command <= 0x7F:
             now += command - 0x6F
-        elif 0x80 <= command <= 0x8F:
-            now += command - 0x80
+        else:
+            ignored += 1
+            if 0x80 <= command <= 0x8F:
+                now += command - 0x80
         pos += size
-    return writes
+    return writes, loop, now, ignored
+
+
+def read_vgm(data):
+    """Return [(seconds, register, value)]. Bit 8 of the register is the bank or second chip."""
+    return [(time / VGM_RATE, OPL_COMMANDS[command] | reg, value)
+            for time, command, reg, value in read_vgm_events(data)[0]]
+
+
+def read_chiplog(data):
+    log = chiplog.parse(data.decode("utf-8"))
+    if not all(chip in chiplog.OPL_CHIPS for chip in log.chips) or len(log.chips) > 2:
+        raise ValueError(f"not an OPL recording: {', '.join(log.chips)}")
+    lost = sum(event[2] for event in log.events if event[0] == "lost")
+    if lost:
+        print(f"Warning: {lost} writes were lost during the recording")
+    return [(event[1] / log.clock, event[2] << 8 | event[3], event[4]) for event in log.events if event[0] == "w"]
 
 
 def read_log(data):
@@ -77,6 +102,8 @@ def read_log(data):
 
 def read_file(path):
     data = Path(path).read_bytes()
+    if data.startswith(tuple(magic.encode() for magic in chiplog.MAGICS)):
+        return read_chiplog(data)
     return read_log(data) if data[:8] == b"PMOPLLOG" else read_vgm(data)
 
 
@@ -165,8 +192,8 @@ def compare(first, second):
 
 def main():
     parser = argparse.ArgumentParser(description="Compare the OPL music in two recordings of the same tune")
-    parser.add_argument("first", type=Path, help=".vgm, .vgz or .LOG file")
-    parser.add_argument("second", type=Path, help=".vgm, .vgz or .LOG file")
+    parser.add_argument("first", type=Path, help=".vgm, .vgz, .LOG or .chiplog file")
+    parser.add_argument("second", type=Path, help=".vgm, .vgz, .LOG or .chiplog file")
     args = parser.parse_args()
     recordings = []
     for path in (args.first, args.second):
