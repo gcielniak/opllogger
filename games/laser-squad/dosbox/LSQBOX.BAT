@@ -6,10 +6,12 @@ if not defined DOSBOXVGM set "DOSBOXVGM=C:\DOSBox-VGM\dosbox.exe"
 cd /d "%~dp0"
 if "%~1"=="" goto usage
 if not exist "%DOSBOXVGM%" goto nodosbox
-if not exist LSQTUNE.EXE goto nogame
+if not exist LSQTUNE.BAT goto nogame
+if not exist TUNES\1.ETD goto notunes
+if not exist "TUNES\%~1.ETD" goto usage
 if not exist LASER.* goto nogame
 if exist CAPTURE\*.VGM goto leftover
-"%DOSBOXVGM%" -conf LSQBOX.CONF -c "LSQTUNE %~1" -c "if not errorlevel 1 LASER /NI"
+"%DOSBOXVGM%" -conf LSQBOX.CONF -c "call LSQTUNE %~1" -c "LASER /NI"
 if not exist CAPTURE\*.VGM goto nothing
 if not exist VGM md VGM
 for %%F in (CAPTURE\*.VGM) do move /y "%%F" "VGM\TUNE%~1.VGM" >nul
@@ -23,7 +25,10 @@ goto end
 echo Can't find %DOSBOXVGM%. Change its place at the top of LSQBOX.BAT.
 goto end
 :nogame
-echo Copy LSQBOX.BAT, LSQBOX.CONF and LSQTUNE.EXE into the game's folder.
+echo Copy LSQBOX.BAT, LSQBOX.CONF and LSQTUNE.BAT into the game's folder.
+goto end
+:notunes
+echo Make the TUNES folder first: python make-tunes.py, then the game's folder
 goto end
 :leftover
 echo There is an old recording in the CAPTURE folder. Move or delete it first.
