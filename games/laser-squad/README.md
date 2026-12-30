@@ -5,6 +5,7 @@ The game has 16 AdLib tunes in its own tracker format. You need your own copy of
 | Path | Content |
 |---|---|
 | [ETD-FORMAT.md](ETD-FORMAT.md) | The music format, and where each tune is |
+| [make-pack.py](make-pack.py) | Makes the looping, tagged VGM pack from 16 recordings |
 | [make-tunes.py](make-tunes.py) | Makes the 16 tune files from your copy of the game |
 | [fix-delays.py](fix-delays.py) | Makes the AdLib music right on fast PCs |
 | [capture/](capture) | Batch files to put any tune on the title screen, and to log it on a real PC |
@@ -57,6 +58,20 @@ Add tune numbers at the end to record only those. Tunes are recorded at normal s
 ```
 python tools/oplcompare.py vgm/TUNE02.vgm OPL00002.LOG
 ```
+
+## Make the pack
+
+```
+python games/laser-squad/make-pack.py pack-dosbox vgm -s "DOSBox 0.74-3"
+python games/laser-squad/make-pack.py pack-pc logs -s "PicoMEM ISA card in a real PC"
+```
+
+`vgm` and `logs` are folders with exactly 16 recordings, which sort in the order of the tunes. The game does not name its tunes, so the names in the pack are descriptions. "Selection" and "Equipment" are guesses from the file names `SELECT.ETD` and `PICKSTUF.ETD`.
+
+Results with the DOSBox recordings and logs of all 16 tunes from a real PC (Pentium II, Sound Blaster, PicoMEM 1, game patched to wait longer between writes):
+
+- **Recordings:** every note that they share is the same. The times are typically 0.1 to 1.1 ms apart and 7.7 ms at worst, after a steady speed difference of 0.003 to 0.006%.
+- **Packs:** the same writes in the same order in all 16 tunes, 15 ms apart at worst (the speed difference included). Each looping file, played several times over, has the same notes as its uncut recording.
 
 ## Checks
 

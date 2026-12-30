@@ -35,6 +35,7 @@ You need an old PC with an OPL sound card and a [PicoMEM](docs/hardware/picomem.
 | [docs/hardware/picomem.md](docs/hardware/picomem.md) | Setting up the PicoMEM |
 | [tools/opllog2vgm.py](tools/opllog2vgm.py) | Log to VGM converter, and log check (lost writes, gaps, steady clock) |
 | [tools/oplcompare.py](tools/oplcompare.py) | Compares two recordings of a tune, note by note |
+| [tools/oplpack.py](tools/oplpack.py) | Cuts a recording to its start and its loop, with tags, for a VGM pack |
 | [dosbox](dosbox) | Docker image and script to record in DOSBox without a screen |
 | [games/laser-squad](games/laser-squad) | The music format, and scripts to record its tunes on a real PC and in DOSBox |
 | [games/prince-of-persia](games/prince-of-persia) | How the game's sound driver works, and tools for its music |
