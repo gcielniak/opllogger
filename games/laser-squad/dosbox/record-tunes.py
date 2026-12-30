@@ -15,7 +15,8 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
 # Seconds until each tune repeats or stops, as listed by LSQTUNE
 LENGTHS = (115, 61, 92, 45, 5, 29, 70, 42, 61, 8, 27, 27, 23, 18, 260, 67)
 EXTRA = 35      # A part of the repeat, to find the loop
@@ -27,8 +28,6 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("tunes", type=int, nargs="*", help="tune numbers, 1 to 16 (default: all)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="tunes to record at the same time")
-    parser.add_argument("--lsqtune", type=Path, default=os.environ.get("LSQTUNE", "LSQTUNE.EXE"),
-                        help="place of LSQTUNE.EXE")
     args = parser.parse_args()
     if any(not 1 <= n <= len(LENGTHS) for n in args.tunes):
         parser.error("the tunes are 1 to 16")
@@ -39,7 +38,7 @@ def main():
         wait = LENGTHS[tune - 1] + EXTRA
         run = subprocess.run([sys.executable, ROOT / "dosbox" / "record.py", game,
                               "-o", args.output / f"TUNE{tune:02}.vgm",
-                              "--run", f"LSQTUNE {tune}", "--run", "if not errorlevel 1 LASER /NI",
+                              "--run", f"call LSQTUNE {tune}", "--run", "LASER /NI",
                               "--steps", f"wait 8, start, key 1, wait {wait}, stop"], capture_output=True, text=True)
         print(run.stdout + run.stderr, end="", flush=True)
         return run.returncode
@@ -47,7 +46,9 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         game = Path(work) / "game"
         shutil.copytree(args.game, game)
-        shutil.copyfile(args.lsqtune, game / "LSQTUNE.EXE")
+        shutil.copyfile(HERE.parent / "capture" / "LSQTUNE.BAT", game / "LSQTUNE.BAT")
+        if subprocess.run([sys.executable, HERE.parent / "make-tunes.py", game]).returncode:
+            sys.exit(1)
         with ThreadPoolExecutor(max(args.jobs or 1, 1)) as pool:
             failed = sum(code != 0 for code in pool.map(record, args.tunes or range(1, 17)))
     sys.exit(f"{failed} recordings failed" if failed else 0)

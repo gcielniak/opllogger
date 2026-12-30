@@ -5,16 +5,17 @@ The game has 16 AdLib tunes in its own tracker format. You need your own copy of
 | Path | Content |
 |---|---|
 | [ETD-FORMAT.md](ETD-FORMAT.md) | The music format, and where each tune is |
-| [capture/](capture) | LSQTUNE, a DOS program that puts any tune on the title screen, and batch files to log on a real PC |
+| [make-tunes.py](make-tunes.py) | Makes the 16 tune files from your copy of the game |
+| [capture/](capture) | Batch files to put any tune on the title screen, and to log it on a real PC |
 | [dosbox/](dosbox) | Scripts to record the same tunes in DOSBox |
 
-LSQTUNE is used for both, so the game itself plays the same tune the same way on a real PC and in DOSBox.
-
-Build LSQTUNE with [Open Watcom](https://github.com/open-watcom/open-watcom-v2):
+`LSQTUNE.BAT` is used for both, so the game itself plays the same tune the same way on a real PC and in DOSBox. It copies one of the 16 files made by `make-tunes.py` over the title music. Make them once, on a modern computer:
 
 ```
-wcl -cc -bt=dos -mc -os -fe=LSQTUNE.EXE LSQTUNE.C
+python make-tunes.py C:\GAMES\LASER
 ```
+
+This adds a `TUNES` folder to the game's folder. The title screen always plays from the start of a file, but some tunes begin in the middle of one, so the script moves their start.
 
 ## On a real PC
 
@@ -22,7 +23,7 @@ wcl -cc -bt=dos -mc -os -fe=LSQTUNE.EXE LSQTUNE.C
 
 ## In DOSBox
 
-With the image from the [DOSBox guide](../../docs/dosbox-guide.md), this records all 16 tunes into `vgm`, with no screen or key presses. In a Windows command prompt:
+`make-tunes.py` is not needed here, as the recording script runs it. With the image from the [DOSBox guide](../../docs/dosbox-guide.md), this records all 16 tunes into `vgm`, with no screen or key presses. In a Windows command prompt:
 
 ```
 docker run --rm -v "C:\GAMES\LASER:/game:ro" -v "%CD%\vgm:/out" opllogger-dosbox python3 games/laser-squad/dosbox/record-tunes.py /game /out
@@ -34,7 +35,7 @@ Add tune numbers at the end to record only those. Tunes are recorded at normal s
 
 `LSQBOX.BAT` does the same with a DOSBox-VGM on your own screen. It has not been tried yet.
 
-1. Make a copy of the game's folder, and add `LSQTUNE.EXE`, `LSQBOX.BAT` and `LSQBOX.CONF` to it.
+1. Make a copy of the game's folder, and add the `TUNES` folder, `LSQTUNE.BAT`, `LSQBOX.BAT` and `LSQBOX.CONF` to it.
 2. Change the place of DOSBox-VGM at the top of `LSQBOX.BAT`, then run `LSQBOX 2` for tune 2.
 3. When the game asks for the sound card, press Ctrl+Alt+F7 to start recording, then 1 for ADLIB. The tune starts right away.
 4. Let it play for the length shown by LSQTUNE, and at least 30 seconds more if it repeats.
