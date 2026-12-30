@@ -22,9 +22,11 @@ docker run --rm -v "C:\GAMES\GAME:/game:ro" -v "%CD%\vgm:/out" opllogger-dosbox 
 
 Add a step such as `screen /out/menu` to get a picture of what the program shows. `--oplmode opl3 --sbtype sb16` is for OPL3 programs.
 
-Games with their own script: [Laser Squad](../games/laser-squad).
+Games with their own script: [Laser Squad](../games/laser-squad), [Prince of Persia](../games/prince-of-persia), [Stone Age](../games/stone-age).
 
-The first writes in each file are the state of all the registers when the music started. They are added by DOSBox and are not made by the program.
+If a tune is slower than on the real PC, try `--cycles 60000`. Some programs wait after each write to the chip for longer on a slow PC.
+
+The first writes in each file are the state of all the registers when the music started. They are added by DOSBox and are not made by the program. Registers that no program has written to can have random values there.
 
 ## Compare
 
