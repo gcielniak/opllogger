@@ -28,6 +28,20 @@ Make one log per tune when you can: `opllog2vgm.py` makes one VGM file from each
 
 Silence before the first note does no harm, as the converter removes it.
 
+## Record a VGM file directly
+
+With `PMINIT /oplvgm 1` in place of `PMINIT /opllog 1`, the PicoMEM writes a VGM file that needs no conversion. The other steps are the same, and `PMINIT /opllog 0` stops it too.
+
+Use it to get the music with no other tool. Make a log to study a sound driver or to prepare a music pack, because a VGM file does not have:
+
+- the exact times: they are rounded to 1/44100 s (23 us) instead of 1 us
+- the place of the lost writes, only their number, in the notes of the file
+- the port used by each write, and the timer registers
+
+The capture is the same for both, and so is the risk of lost writes. The silence before the first note is removed, and the file has no loop and no title.
+
+On a real PC, a log and a VGM file of the same song had the same 47,546 writes, up to the fade-out. Their times were 10 us apart typically, 34 us for 99% of the writes, and 0.6 ms at worst.
+
 ## Convert to VGM
 
 ```
@@ -70,5 +84,5 @@ The check can't tell everything. A skip of exactly a whole number of steps looks
 ## Limits
 
 - The first Sound Blaster Pro (2 x OPL2) is not supported by the converter.
-- OPL3 conversion has only been tested with small made-up logs.
+- OPL3 has only been tested with small made-up logs, for the converter and for `/oplvgm`.
 - Programs that write to the OPL very fast, such as those that play samples through it, have not been tried yet. Check the number of lost writes.

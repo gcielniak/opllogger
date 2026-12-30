@@ -19,7 +19,7 @@ Tested on a PicoMEM 1.14 with a Pico W, next to a Sound Blaster at port 220h. Th
    ```
 
 2. **Flash:** hold BOOTSEL while connecting the Pico to a computer over USB, then copy the `.uf2` file to the drive that appears. To go back, do the same with an official `.uf2` from the fork's [firmware folder](https://github.com/gcielniak/ISA-PicoMEM/tree/main/firmware).
-3. **DOS command:** copy [`PMINIT.EXE`](https://github.com/gcielniak/ISA-PicoMEM/blob/main/drivers/PMINIT.EXE) from the fork to the DOS PC. Older versions do not know `/opllog`.
+3. **DOS command:** copy [`PMINIT.EXE`](https://github.com/gcielniak/ISA-PicoMEM/blob/main/drivers/PMINIT.EXE) from the fork to the DOS PC. Older versions do not know `/opllog` or `/oplvgm`.
 4. **PicoMEM 1.x only:** disable EMS and PSRAM memory in the PicoMEM BIOS menu. The PSRAM shares its pins with the MicroSD, so logging does not start while it is in use.
 
 ## Commands
@@ -28,15 +28,16 @@ Tested on a PicoMEM 1.14 with a Pico W, next to a Sound Blaster at port 220h. Th
 |---|---|
 | `PMINIT /opllog 1` | Start. Listens to port 388h, and to the Sound Blaster port of the `BLASTER` variable if there is one |
 | `PMINIT /opllog 220` | Start, listens to 388h and to a Sound Blaster at 220h |
+| `PMINIT /oplvgm 1` | Start, and write a VGM file instead of a log. A port can be given as with `/opllog` |
 | `PMINIT /opllog 2` | Status: file name, buffer size and number of lost writes |
 | `PMINIT /opllog 0` | Stop and close the file |
 
-Files are `OPLLOG\OPL00001.LOG`, `OPL00002.LOG`... on the MicroSD, in the [log format](../log-format.md).
+Files are `OPLLOG\OPL00001.LOG`, `OPL00002.LOG`... on the MicroSD, in the [log format](../log-format.md). VGM files have the same numbering: `OPL00003.VGM`... The [capture guide](../capture-guide.md#record-a-vgm-file-directly) tells when to use which.
 
 ## Good to know
 
 - The capture buffer holds 4096 writes, or less if the RAM is used by other functions (mainly Wifi / ne2000).
-- The data is saved at least every 2 seconds. After a power cut, the file is valid but has no end record.
+- The data is saved at least every 2 seconds. After a power cut, the file is valid: a log has no end record, and a VGM file can be played, without the last 2 seconds or so.
 - Rebooting the PC closes the file.
 
 ## Error messages
