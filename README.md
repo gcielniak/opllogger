@@ -32,8 +32,10 @@ You need an old PC with an OPL sound card and a [PicoMEM](docs/hardware/picomem.
 | [docs/capture-guide.md](docs/capture-guide.md) | How to log a program and convert the result |
 | [docs/dosbox-guide.md](docs/dosbox-guide.md) | How to record the same music in DOSBox and compare |
 | [docs/log-format.md](docs/log-format.md) | The log file format, for other capture hardware and converters |
+| [docs/chiplog.md](docs/chiplog.md) | CHIPLOG, a readable text log for any sound chip (draft) |
 | [docs/hardware/picomem.md](docs/hardware/picomem.md) | Setting up the PicoMEM |
 | [tools/opllog2vgm.py](tools/opllog2vgm.py) | Log to VGM converter, and log check (lost writes, gaps, steady clock) |
+| [tools/chiplogconv.py](tools/chiplogconv.py) | Converts logs and VGM files to CHIPLOG text, and back to logs |
 | [tools/oplcompare.py](tools/oplcompare.py) | Compares two recordings of a tune, note by note |
 | [tools/oplpack.py](tools/oplpack.py) | Cuts a recording to its start and its loop, with tags, for a VGM pack |
 | [dosbox](dosbox) | Docker image and script to record in DOSBox without a screen |

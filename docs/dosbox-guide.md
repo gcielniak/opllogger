@@ -34,7 +34,7 @@ The first writes in each file are the state of all the registers when the music 
 python tools/oplcompare.py dosbox.vgm OPL00001.LOG
 ```
 
-It takes `.vgm`, `.vgz` and `.LOG` files in any order, and does not need the recordings to start and stop at the same place. It compares each note's channel, pitch, instrument and volume, then the times:
+It takes `.vgm`, `.vgz`, `.LOG` and [`.chiplog`](chiplog.md) files in any order, and does not need the recordings to start and stop at the same place. It compares each note's channel, pitch, instrument and volume, then the times:
 
 | Line | Meaning |
 |---|---|
