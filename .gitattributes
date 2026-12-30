@@ -2,3 +2,7 @@
 *.TXT text eol=crlf
 *.C text eol=crlf
 *.BAT text eol=crlf
+*.CONF text eol=crlf
+# Used in Linux containers
+*.map text eol=lf
+*.py text eol=lf
