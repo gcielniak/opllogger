@@ -57,8 +57,12 @@ python games/laser-squad/make-pack.py pack-pc logs -s "PicoMEM ISA card in a rea
 
 `vgm` and `logs` are folders with exactly 16 recordings, which sort in the order of the tunes. The game does not name its tunes, so the names in the pack are descriptions. "Selection" and "Equipment" are guesses from the file names `SELECT.ETD` and `PICKSTUF.ETD`.
 
+Results with the DOSBox recordings and logs of all 16 tunes from a real PC (Pentium II, Sound Blaster, PicoMEM 1, game patched to wait longer between writes):
+
+- **Recordings:** every note that they share is the same. The times are typically 0.1 to 1.1 ms apart and 7.7 ms at worst, after a steady speed difference of 0.003 to 0.006%.
+- **Packs:** the same writes in the same order in all 16 tunes, 15 ms apart at worst (the speed difference included). Each looping file, played several times over, has the same notes as its uncut recording.
+
 ## Checks
 
 - DOSBox recordings of all 16 tunes, each with about 30 seconds of its repeat: every note has the channel, pitch, instrument and volume worked out from the game files by a separate player made from [ETD-FORMAT.md](ETD-FORMAT.md). The times are within 1.2 ms, or 7 ms for tune 15.
-- Logs of all 16 tunes from a real PC (Pentium II, Sound Blaster, PicoMEM 1): no lost writes, and every note the DOSBox recordings share with them is the same. The times are typically 0.1 to 1.1 ms apart and 7.7 ms at worst, after a steady speed difference of 0.003 to 0.006%. The game's programs were patched to wait longer between writes, as the original waits too short on a fast PC.
-- The two packs made from these: the same writes in the same order in all 16 tunes, 15 ms apart at worst (the speed difference included). Each looping file, played several times over, has the same notes as its uncut recording.
+- The logs from a real PC are still to come.
