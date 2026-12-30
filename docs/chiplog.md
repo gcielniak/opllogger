@@ -1,6 +1,6 @@
 # CHIPLOG: a text log for any sound chip, version 1
 
-**Draft.** The name and the details can still change.
+**Draft.** The details can still change.
 
 A CHIPLOG file (`.chiplog`) holds the register writes that a program made to its sound chips, and their times, as text. It works for any chip that is controlled by writing registers. It comes from WSGLOG, a format for Namco arcade sound chips, and WSGLOG files are read as they are.
 
