@@ -123,4 +123,4 @@ The amount is added to the 13-bit block and frequency number, taken as one numbe
 
 ## Checks
 
-The format was turned into a small player and compared with the game running in DOSBox, for all 16 tunes and at least one full pass of each. Every note has the same channel, pitch and instrument, within 5 ms. It has not been compared with a real PC yet.
+The format was turned into a small player and compared with the game running in DOSBox, for all 16 tunes and at least one full pass of each. Every note has the same channel, pitch and instrument, within 5 ms. Logs of all 16 tunes from a real PC have the same notes as well.

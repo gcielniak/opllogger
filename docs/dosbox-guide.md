@@ -43,3 +43,16 @@ It takes `.vgm`, `.vgz` and `.LOG` files in any order, and does not need the rec
 | Time | How far apart the matching notes are |
 
 Pitch and volume changes while a note sounds are not compared. A real PC takes time for each register write, so notes in a chord are normally some tenths of a millisecond apart from those in an emulator.
+
+## Cut for a pack
+
+```
+python tools/oplpack.py tune.vgm -o "01 Main Theme.vgz" --title "Main Theme" --game "Some Game" --composer "Name"
+```
+
+This works on `.vgm`, `.vgz` and `.LOG` files with one tune each, and gives a VGM file that starts at the first note and loops. Record until the tune has repeated for at least 10 seconds, plus 5 seconds if the program fades the music when it stops.
+
+- **Loop:** found by looking for the notes that repeat up to the end of the recording. Without a repeat, the file ends after the last note.
+- **Start:** what comes before the first note is replaced by the state of the chip at that note. Writes that change nothing are left out.
+
+So a DOSBox recording and a log from a real PC should give the same writes in the same order, and only their times differ a little.
