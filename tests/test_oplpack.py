@@ -63,6 +63,21 @@ class Cut(unittest.TestCase):
         self.check([w if w[0] < end - 1 or w[1] != 0x43 else (w[0], 0x43, 0x30) for w in writes], 1.5, 6.5,
                    until=end - 1)
 
+    def test_given_pass(self):
+        """The loop goes to the first note, and the channel that starts late keeps its state there."""
+        writes = play(LOOP * 2)
+        for n in range(2):
+            time = 5.0 + n * 6.5 + 4
+            writes += [(time, 0x44, 5), (time, 0x64, 0xF4), (time, 0xB1, 0), (time, 0xA1, 9), (time, 0xB1, 0x31)]
+        writes.sort(key=lambda w: w[0])
+        cut = oplpack.cut(writes, one_pass=6.51)
+        self.assertEqual(cut[2], 0)
+        self.assertAlmostEqual(cut[3], 6.5)
+        expected = [note for _, note in oplcompare.notes(writes)]
+        self.assertEqual([note for _, note in unroll(cut, 2)][:len(expected)], expected)
+        with self.assertRaises(ValueError):
+            oplpack.cut(writes, one_pass=6.8)
+
     def test_no_loop(self):
         writes, loop_at, _, end = oplpack.cut(play(INTRO + LOOP), tail=2)
         self.assertIsNone(loop_at)

@@ -21,6 +21,7 @@ import opllog2vgm
 RATE = opllog2vgm.VGM_RATE
 RUN = 12                # Notes in a row that must be the same to look for a loop there
 FADE = 5                # Seconds at the end that can be different
+PASS_ERROR = 0.04       # Seconds that a given pass length can be wrong
 QUIET = 0.5             # Seconds to keep after a tune is silenced
 
 
@@ -108,6 +109,16 @@ def find_loop(writes, min_repeat):
     return None
 
 
+def find_pass(writes, start, seconds):
+    """Return (start, end) for a tune that goes back to its first note after this time."""
+    length = lambda n: writes[n][0] - writes[start][0]  # noqa: E731
+    groups = [n for n in range(start + 1, len(writes)) if group_start(writes, n) == n]
+    end = min(groups, key=lambda n: abs(length(n) - seconds), default=None)
+    if end is None or abs(length(end) - seconds) > PASS_ERROR:
+        raise ValueError(f"no notes {seconds:.2f} s after the first one, where the tune should start again")
+    return start, end
+
+
 def is_key_on(reg, value):
     return 0xB0 <= reg & 0xFF <= 0xB8 and value & 0x20 != 0 or reg == 0xBD and value & 0x20 and value & 0x1F
 
@@ -122,15 +133,16 @@ def channel(reg):
     return None
 
 
-def cut(writes, min_repeat=10.0, tail=2.0):
+def cut(writes, min_repeat=10.0, tail=2.0, one_pass=None):
     """Return (writes, loop, end): the writes from the first note on, the number of the first
-    write in the loop or None, and the end in seconds. The times are from the first note."""
+    write in the loop or None, and the end in seconds. The times are from the first note.
+    With one_pass, the seconds until the tune starts again, the loop goes back to the first note."""
     writes = [w for w in writes if w[1] not in opllog2vgm.TIMER_REGS]
     heard = [n for n, note in key_ons(writes) if can_be_heard(note)]
     if not heard:
         raise ValueError("no notes in this recording")
     start = group_start(writes, heard[0])
-    loop = find_loop(writes, min_repeat)
+    loop = find_pass(writes, start, one_pass) if one_pass else find_loop(writes, min_repeat)
     if loop and not any(loop[0] <= n < loop[1] for n in heard):
         loop = None                                     # The tune ends, and the driver repeats a silence
     if loop:
@@ -212,9 +224,9 @@ def length_text(seconds):
     return f"{int(seconds + 0.5) // 60}:{int(seconds + 0.5) % 60:02}"
 
 
-def pack(source, output, tags, min_repeat=10.0, tail=2.0):
+def pack(source, output, tags, min_repeat=10.0, tail=2.0, one_pass=None):
     """Make the file. Return (writes, loop length in seconds or None, length in seconds)."""
-    writes, loop_at, loop_time, end = cut(oplcompare.read_file(source), min_repeat, tail)
+    writes, loop_at, loop_time, end = cut(oplcompare.read_file(source), min_repeat, tail, one_pass)
     vgm = make_vgm(writes, loop_at, loop_time, end, tags)
     output.write_bytes(gzip.compress(vgm, 9, mtime=0) if output.suffix.lower() == ".vgz" else vgm)
     return writes, end - loop_time if loop_at is not None else None, end
@@ -228,11 +240,14 @@ def main():
                         help="seconds that must be the same after the loop to accept it (default: 10)")
     parser.add_argument("--tail", type=float, default=2.0,
                         help="seconds to keep after the last note of a tune that does not repeat (default: 2)")
+    parser.add_argument("--pass", type=float, dest="one_pass", metavar="SECONDS",
+                        help="loop to the first note, for a tune that starts again after this time")
     for name in ("title", "game", "system", "composer", "date", "creator", "notes"):
         parser.add_argument("--" + name, default="IBM PC/AT" if name == "system" else "", help="tag to store in the file")
     args = parser.parse_args()
     try:
-        writes, loop, length = pack(args.recording, args.output, vars(args), args.min_repeat, args.tail)
+        writes, loop, length = pack(args.recording, args.output, vars(args), args.min_repeat, args.tail,
+                                    args.one_pass)
     except (OSError, EOFError, ValueError) as error:
         sys.exit(f"{args.recording}: {error}")
     print(f"{args.output}: {len(writes)} writes, {length_text(length)}, "
