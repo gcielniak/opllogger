@@ -1,13 +1,20 @@
-"""Checks of games/laser-squad/make-tunes.py with a made-up game folder."""
+"""Checks of the scripts in games/laser-squad with made-up game files."""
 import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "games" / "laser-squad" / "make-tunes.py"
-spec = importlib.util.spec_from_file_location("make_tunes", SCRIPT)
-make_tunes = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(make_tunes)
+FOLDER = Path(__file__).resolve().parent.parent / "games" / "laser-squad"
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), FOLDER / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+make_tunes, fix_delays = load("make-tunes"), load("fix-delays")
 
 
 def etd(tracks=2, jump=None):
@@ -49,6 +56,21 @@ class MakeTunes(unittest.TestCase):
             self.assertEqual(make_tunes.tune(game, 1), etd(3))
             (game / "frontend.org").write_bytes(etd(4))
             self.assertEqual(make_tunes.tune(game, 1), etd(4))
+
+
+class FixDelays(unittest.TestCase):
+    LOOPS = bytes.fromhex("518B0E401DE2FE59C3 518B0E3E1DE2FE59C3")
+
+    def test_fix(self):
+        new = fix_delays.fix(b"MZ" + self.LOOPS + b"end", "GAME.EXE")
+        self.assertEqual(new, b"MZ" + fix_delays.NEW + b"end")
+        self.assertEqual(len(fix_delays.NEW), len(self.LOOPS))
+        self.assertIsNone(fix_delays.fix(new, "GAME.EXE"))
+
+    def test_other_version(self):
+        for data in (b"MZ", self.LOOPS * 2):
+            with self.assertRaises(SystemExit):
+                fix_delays.fix(data, "GAME.EXE")
 
 
 if __name__ == "__main__":
